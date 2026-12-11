@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zalo OA - Callback</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; margin: 0; padding: 40px 16px; color: #1f2937; }
+    .card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    h2 { margin-top: 0; }
+    .ok { color: #047857; } .err { color: #b91c1c; }
+    textarea { width: 100%; box-sizing: border-box; font-family: Consolas, monospace; font-size: 14px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; resize: none; }
+    button { margin-top: 12px; padding: 10px 22px; font-size: 15px; border: 0; border-radius: 8px; background: #0068ff; color: #fff; cursor: pointer; }
+    button:hover { background: #0052cc; }
+    .note { margin-top: 16px; font-size: 14px; color: #6b7280; }
+    .meta { font-size: 13px; color: #6b7280; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title">Đang đọc mã ủy quyền…</h2>
+    <p id="msg"></p>
+    <textarea id="code" rows="4" readonly></textarea>
+    <button id="copy">Copy mã</button>
+    <div class="meta" id="meta"></div>
+    <p class="note">Mã chỉ có hiệu lực khoảng 10 phút. Hãy gửi ngay cho người đang chạy notebook Fabric.</p>
+  </div>
+  <script>
+    // Zalo chuyển trình duyệt về trang này kèm ?code=...&oa_id=...&state=...
+    // Trang chỉ đọc tham số trên thanh địa chỉ và hiển thị ra, không gửi dữ liệu đi đâu cả.
+    const p = new URLSearchParams(location.search);
+    const code = p.get("code");
+    const title = document.getElementById("title");
+    const msg = document.getElementById("msg");
+    const box = document.getElementById("code");
+    const btn = document.getElementById("copy");
+
+    if (code) {
+      title.textContent = "Ủy quyền Zalo OA thành công";
+      title.className = "ok";
+      msg.textContent = "Bấm Copy rồi gửi mã bên dưới cho người phụ trách:";
+      box.value = code;
+      const oa = p.get("oa_id");
+      if (oa) document.getElementById("meta").textContent = "OA ID: " + oa;
+    } else {
+      title.textContent = "Không tìm thấy mã ủy quyền";
+      title.className = "err";
+      msg.textContent = "Đường dẫn không có tham số code. Hãy mở lại link ủy quyền và bấm Cho phép.";
+      box.style.display = "none";
+      btn.style.display = "none";
+    }
+
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(box.value);
+      } catch (e) {
+        box.select();
+        document.execCommand("copy");
+      }
+      btn.textContent = "Đã copy ✓";
+      setTimeout(() => (btn.textContent = "Copy mã"), 2000);
+    };
+  </script>
+</body>
+</html>
